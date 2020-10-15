@@ -48,7 +48,7 @@ anymore, the consumer will also call `Delete()` to notify about it.
 
 So it could look like this (please, don't use this code - better use smart pointers):
 
-```
+```C++
     // ...
 
     // Create vtkObject (subclass of it)
@@ -71,7 +71,7 @@ So it could look like this (please, don't use this code - better use smart point
 
 And inside `MyVtkConsumer` it could look like this:
 
-```
+```C++
     // ...
 
     MyVtkConsumer::~MyVtkConsumer() {
@@ -108,7 +108,7 @@ destructor.)
 
 That is
 
-```
+```C++
     // To create object wrapped into smart pointer we create it in special way.
     // Details about it will be discussed later.
     vtkSmartPointer<MyObject> myObject = vtkSmartPointer<MyObject>::New();
@@ -127,7 +127,7 @@ That is
 The most consize and idiomatic way of creating vtkObjects wrapped into smart
 pointers is using `vtkNew` class:
 
-```
+```C++
     vtkNew<MyClass> myObject; // now myObject is (kind of) vtkSmartPointer to newly created object.
 ```
 
@@ -145,7 +145,7 @@ For those, who don't like `vtkNew` or just uses older versions of VTK
 another idiomatic way of creating vtkObjects wrapped into smart pointer
 is using `vtkSmartPointer<>::New()` static factory method:
 
-```
+```C++
     vtkSmartPointer<SomeVtkObject> someVtkObject = vtkSmartPointer<SomeVtkObject>::New(); 
 ```
 
@@ -164,7 +164,7 @@ with arguments), which creates object and then just returns us raw pointer.
 
 E.g. something like this:
 
-```
+```C++
     SomeVtkObject * CreateCustomizedVtkObject(/* some arguments) {
         SomeVtkObject * someVtkObject = SomeVtkObject::New();
 
@@ -187,7 +187,7 @@ to wrap existing object into smart pointer.
 The static method `vtkSmartPointer` creates new smart pointer object, which wraps
 given object without increasing reference count of the object.
 
-```
+```C++
     SomeVtkObject * someVtkObjectUnmanaged = GetRowVtkObject();
     // let's say, reference count of object someVtkObjectUnmanaged is 1 at this point
 
@@ -201,14 +201,14 @@ given object without increasing reference count of the object.
 More consize (and realistic) example with static method (without explicit
 creation of raw-pointer variable):
 
-```
+```C++
     vtkSmartPointer<SomeVtkObject> someVtkObject = vtkSmartPointer<SomeVtkObject>::Take(GetRowVtkObject());
 ```
 
 If we already have smart pointer object, then we may wrap raw pointer into it
 using `TakeReference()` method:
 
-```
+```C++
     vtkSmartPointer<SomeVtkObject> someVtkObject; // empty
     someVtkObject.TakeReference(GetRawPointer()); // now it wraps object inside.
     // Object reference counter was not changed (e.g. it is still 1, if the object was
@@ -218,7 +218,7 @@ using `TakeReference()` method:
 Beware, that static method does not modify current object, when called on existing object.
 E.g. the code below is error:
 
-```
+```C++
     vtkSmartPointer<SomeVtkObject> someVtkObject;
     someVtkObject.Take(GetRawPointer); // <= ERROR!!! 
     // Error: Static method `Take()` did not modify `someVtkObject`.
@@ -238,7 +238,7 @@ one is more error prone, thus not recommended):
     vtkSmartPointer<SomeVtkObject> first = vtkSmartPointer<SomeVtkObject>::New();
 
     // same as above, but not recommended:
-    vtkSmartPointer<SomeVtkObject> second = vtkSmartPointer<SomeVtkObject>::Take(SomeVtkObject::new());
+    vtkSmartPointer<SomeVtkObject> second = vtkSmartPointer<SomeVtkObject>::Take(SomeVtkObject::New());
 ```
 
 
