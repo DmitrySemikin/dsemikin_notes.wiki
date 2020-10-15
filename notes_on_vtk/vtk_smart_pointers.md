@@ -231,7 +231,7 @@ E.g. the code below is error:
 One can see, that those two calls are basically equal (even though the second
 one is more error prone, thus not recommended):
 
-```
+```C++
     // Two ways to create object wrapped into smart pointer:
 
     // recommended way:
