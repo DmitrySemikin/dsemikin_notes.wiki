@@ -20,7 +20,7 @@ Constructor is protected, so creation of objects on stack, or usign standard
 `new` operator is not possible. Instead static factory method
 [`vtkObject::New()`](https://vtk.org/doc/nightly/html/classvtkObject.html#a4d5b227267c076d6f9e38483370b6612)
 has to be used to create objects on the heap. (Spoiler: there is better way -
-see below).
+using smart pointers - see below).
 
 When the object is created with this method, count of references is 1.
 
@@ -34,7 +34,7 @@ One can explicitly increase and decrease reference count with methods:
 `vtkObjectBase::Register()` and `vtkObjectBase::UnRegister()` (the latter
 is effectively the synonym of `vtkObjectBase::Delete()`).
 
-The idea is, that if some vtk object requests other object as an input
+The idea is, that if some VTK object requests other object as an input
 and needs to keep a reference to it (keep it alive), one doesn't need to worry
 about it. One just creates the object, then passes it further and then
 calls `Delete()` to show, that it is not needed anymore at this place. Consumer-object
@@ -97,8 +97,173 @@ Better way of doing it is using smart pointers, to which the rest of this docume
 
 
 
-## Smart pointers and creating an objects ##
+## Smart pointers ##
 
+The idea behind smart pointers is very simple: Smart pointer is a lightweight
+object, which is normally created on the stack. It wraps pointer to vtkObject
+and automatically unregisters it, when it goes out of scope.
+
+(Of course, smart pointer unregisters the wrapped vtkObject, when in its
+destructor.)
+
+That is
+
+```
+    // To create object wrapped into smart pointer we create it in special way.
+    // Details about it will be discussed later.
+    vtkSmartPointer<MyObject> myObject = vtkSmartPointer<MyObject>::New();
+
+    // Now we don't need to call myObject->Delete() - smart pointer will do it for
+    // us, when it is out of scope.
+    // (In fact we MUST NOT! call myObject->Delete() otherwise reference count will be wrong).
+    
+    // ...
+```
+
+
+
+## Creating objects wrapped into smart pointers. `vtkNew` class. ##
+
+The most consize and idiomatic way of creating vtkObjects wrapped into smart
+pointers is using `vtkNew` class:
+
+```
+    vtkNew<MyClass> myObject; // now myObject is (kind of) vtkSmartPointer to newly created object.
+```
+
+Interesting is, that `vtkNew` is not even a subclass of `vtkSmartPointer`.
+Instead it is very slick standalone implementation of smart pointer, which
+provides just couple of basic methods (like dereferencing and `GetPointer()`)
+and `vtkSmartPointer` provides the whole bunch of automatic conversion methods
+and overloads, so that object of type `vtkNew` can be used as if it were
+`vtkSmartPointer` seamlesly.
+
+But this class should not be used in method prototype declarations etc.
+It should onbly be used for **creation of objects wrapped into smart pointer**.
+
+For those, who don't like `vtkNew` or just uses older versions of VTK
+another idiomatic way of creating vtkObjects wrapped into smart pointer
+is using `vtkSmartPointer<>::New()` static factory method:
+
+```
+    vtkSmartPointer<SomeVtkObject> someVtkObject = vtkSmartPointer<SomeVtkObject>::New(); 
+```
+
+This method creates an object wrapped into smart pointer. The object's reference count
+equals 1. So if no further references given out, then the object will be deleted as
+soon as `someVtkObject` variable goes out of scope.
+
+
+
+## Wrap existing object into smart pointer ##
+
+It may happen, that we get object, which is not wrapped into smart pointer.
+
+One way of this to happen is, if we have some custom factory method (probably
+with arguments), which creates object and then just returns us raw pointer.
+
+E.g. something like this:
+
+```
+    SomeVtkObject * CreateCustomizedVtkObject(/* some arguments) {
+        SomeVtkObject * someVtkObject = SomeVtkObject::New();
+
+        // customize object
+
+        return someVtkObject;
+    }
+```
+
+(At this point we should also consider - would it be possible to return smart 
+pointer? - it will be discussed later).
+
+If we want to avoid manual using of `Delete()` and benefit from using smart pointers
+while using `CreateCusomizedVtkObject()` from the example above we need to be able
+to wrap existing object into smart pointer.
+
+`vtkSmartPointer` class has two method for this: static method
+`vtkSmartPointer::Take()` and object method `vtkSmartPointer::TakeReference()`.
+
+The static method `vtkSmartPointer` creates new smart pointer object, which wraps
+given object without increasing reference count of the object.
+
+```
+    SomeVtkObject * someVtkObjectUnmanaged = GetRowVtkObject();
+    // let's say, reference count of object someVtkObjectUnmanaged is 1 at this point
+
+    vtkSmartPointer<SomeVtkObject> someVtkObjectManaged = vtkSmartPointer<SomeVtkObject>::Take(someVtkObjectUnmanaged)
+    // reference count of the wrapped object is still 1, so it will be deleted
+    // when smart pointer goes out of scope.
+
+    someVtkObjectUnmanaged = nullptr; // we should not use it anymore, as we don't control 
+```
+
+More consize (and realistic) example with static method (without explicit
+creation of raw-pointer variable):
+
+```
+    vtkSmartPointer<SomeVtkObject> someVtkObject = vtkSmartPointer<SomeVtkObject>::Take(GetRowVtkObject());
+```
+
+If we already have smart pointer object, then we may wrap raw pointer into it
+using `TakeReference()` method:
+
+```
+    vtkSmartPointer<SomeVtkObject> someVtkObject; // empty
+    someVtkObject.TakeReference(GetRawPointer()); // now it wraps object inside.
+    // Object reference counter was not changed (e.g. it is still 1, if the object was
+    // just created inside `GetRawPointer()`.
+```
+
+Beware, that static method does not modify current object, when called on existing object.
+E.g. the code below is error:
+
+```
+    vtkSmartPointer<SomeVtkObject> someVtkObject;
+    someVtkObject.Take(GetRawPointer); // <= ERROR!!! 
+    // Error: Static method `Take()` did not modify `someVtkObject`.
+    // Insead returned value had the reference, but it was not assigned, so
+    // it was gone immediately.
+    //
+    // Instead `someVtkObject.TakeReference(...)` should have been called.
+```
+
+One can see, that those two calls are basically equal (even though the second
+one is more error prone, thus not recommended):
+
+```
+    // Two ways to create object wrapped into smart pointer:
+
+    // recommended way:
+    vtkSmartPointer<SomeVtkObject> first = vtkSmartPointer<SomeVtkObject>::New();
+
+    // same as above, but not recommended:
+    vtkSmartPointer<SomeVtkObject> second = vtkSmartPointer<SomeVtkObject>::Take(SomeVtkObject::new());
+```
+
+
+## Many references to one object ##
+
+The real
+
+
+## Passing smart pointers to functions ##
+
+
+## Returning smart pointers from functions ##
+
+
+## Getting raw pointer or reference from smart pointer ##
+
+
+## Conversion between raw pointers and smart pointers ##
+
+## Different ways to create smart pointer ##
+
+This section is going to partly repeat material from above.
+
+
+## Can we unwrap object from smart pointer? ##
 
 
 
