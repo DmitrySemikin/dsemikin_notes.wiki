@@ -246,19 +246,170 @@ one is more error prone, thus not recommended):
 
 ## Many references to one object ##
 
-The real
+Smart pointers become really useful, when they are used to share objects
+between their multiple consumers, i.e. in the cases, when the objects
+have multiple references.
 
+But how does it happen, that object has multiple references managed by smart
+pointers (so far we only had single smart pointer object referencing the
+object of interest)?
 
-## Passing smart pointers to functions ##
+In fact this is the simplest part. Reference counter is automatically
+incremented, when smart pointers are assigned or copy-constructed.
 
+```C++
+    vtkNew<SomeVtkObject> someVtkObject;
+    // someVtkObject has reference counter equal 1
 
-## Returning smart pointers from functions ##
+    vtkSmartPointer<SomeVtkObject> anotherReference = someVtkObject;
+    // Now underlying object has reference counter equal to 2
+    // Notice, how `vtkNew()` object seamlesly works with vtkSmartPointer
+    // Of course, same woud word, if the object would be created
+    // with `vtkSmartPointer::New()`
+
+    {
+        vtkSmartPointer<SomeVtkObject> thirdReference = someVtkObject;
+        // not reference counter is 3
+
+        // ...
+    }
+
+    // now reference counter is again 2, because `thirdReference`
+    // went out of scope and called `UnRegister()` on the underlying
+    // object.
+```
+
+Note, then when existing smart pointer is assigned with a new object, the old
+object (if any) is unregistered, which may lead to its destruction.
+
+```C++
+    vtkSmartPointer<SomeVtkObject> ref1 = vtkSmartPointer<SomeVtkObject>::New();
+    // ref1 points to newly created object1
+
+    vtkSmartPointer<SomeVtkObject> ref2 = vtkSmartPointer<SomeVtkObject>::New();
+    // ref2 points to newly created object2
+
+    ref2 = ref1;
+    // Now ref2 also points to object1 (its reference count is 2), and no
+    // smart pointers reference object2. ref2 has called UnRegister() on
+    // it, so its reference counter is now 0 and it gets deleted.
+
+    // Same would work if any: ref1 or ref2 or both were created
+    // with `vtkNew`.
+```
+
+Same way it works with copy constructors.
+
+```C++
+    vtkNew<SomeVtkObject> ref1;
+    vtkSmartPointer<SomeVtkObject> ref2(ref1);
+    // ref2 points to the same object as ref1
+    // reference count of the object is 2
+```
+
+In similar way raw pointer to vtkObject may be used to assign to
+`vtkSmartPointer` or as argument in "copy-like" constructor
+(argument is not of the type vtkSmartPointer, so it is not real copy-
+constructor, but the idea is very similar).
+
+```C++
+    SomeVtkObject * rawPointer = previousOwner->GetRawPointer();
+    // Let's assume, that `previousOwner` still manages the object
+    // and we don't need to call `Delete()` on rawPointer.
+    //
+    // If we would like to just use this object in this scope, we would not
+    // need smart pointers at all, because the object would be alive till
+    // the end of the scope (let's not think about multithreading for now)
+    // and we don't need to call "Delete()" at the end.
+    //
+    // In contrast, if we want to save the reference to this object
+    // for later use in some other method, then we want to ensure, that
+    // it does not get destroyed (call `Register()`), and then call
+    // `UnRegister()`, when it is not needed anymore.
+    //
+    // For this smart pointers is the best solution
+    // (assuming that classVariable is of type `vtkSmartPointer<SomeVtkObject>`):
+
+    classVariable = rawPointer;
+
+    // now we know, that underlying object will not be deleted untill
+    // `classVariable` is alive, and that it will be autmaticlly destroyed
+    // (or at least UnRegister()-ed) together with classVariable.
+
+```
+
+As already mentioned, same works in "copy-like" constructors, which may be
+useful in initializer lists in constructors:
+
+```C++
+    class MyOwnerClass {
+        private:
+        vtkSmartPointer<SomeVtkObject> _classVariable;
+
+        public:
+        MyOwnerClass(SomeVtkObject * obj)
+        : _classVariable(obj) // This increases reference-counter of obj
+        {
+            // ...
+        }
+    };
+```
+
+## Conversion between raw pointers and smart pointers ##
+
+We saw, that when raw pointer is assigned or used to create smart pointer,
+then the reference counter of underlying object is increased.
+
+```C++
+    vtkSmartPointer<SomeVtkObject> ref = rawPointer; // ref-counter is increased
+    vtkSmartPointer<SomeVtkObject> ref2(rawPointer); // ref-counter is increased
+```
+
+But when the conversion is done in other direction, then reference counter
+is not increased:
+
+```C++
+    SomeVtkObject * rawPointer = smartPointer; // ref-counter is not increased.
+    SomeVtkObject * rawPointer2 = newObject; // ref-counter is not increased. RHS is vtkNew
+```
+
+The latter allows to use vtkSmartPointer variables directly as arguments
+for the functions, which expect raw pointers as an argument type.
 
 
 ## Getting raw pointer or reference from smart pointer ##
 
+It can be done using `Get()` or `GetPointer()` methods (synonyms) or
+simply using implicit conversion discussed above:
 
-## Conversion between raw pointers and smart pointers ##
+```C++
+    vtkSmartPointer<SomeVtkObject> ref = ...
+    SomeVtkObject * rawPtr1 = ref.GetPointer();
+    SomeVtkObject * rawPtr2 = ref.Get();
+    SomeVtkObject * rawPtr3 = ref;
+```
+
+None of the above increases the reference counter of underlying object.
+
+Dereference operator `*` naturally returns referene to an underlying
+object (as one would naturally expect from any pointer). So this code
+works:
+
+```
+    // prototype of myFunction():
+    //     void myFunction(SomeVtkObject & obj);
+    vtkNew<SomeVtkObject> someObject;
+    myFunction(*someObject);
+```
+
+Dereferencing does not influence reference count.
+
+
+## Passing smart (and raw) pointers to functions ##
+
+
+## Returning smart (and raw) pointers from functions ##
+
 
 ## Different ways to create smart pointer ##
 
@@ -267,6 +418,20 @@ This section is going to partly repeat material from above.
 
 ## Can we unwrap object from smart pointer? ##
 
+The only way I see is to extract raw pointer, manually call
+`Register()` on it (to take ownership), and then assign
+smart pointer with `nullptr` (or something else).
 
+```C++
+    vtkNew<SomeVtkObject> someRef;
+    SomeVtkObject * rawPointer = someRef.GetPointer(); // referenc counter was not increased
+
+    rawPointer->Register();
+    // now raw pointer has control. Reference count is 2
+
+    someRef = nullptr;
+    // now someRef does not have control over the object.
+    // ReferenceCount is 1, but this reference is now owned by `rawPointer`
+```
 
 ## What about thread-safety? ##
