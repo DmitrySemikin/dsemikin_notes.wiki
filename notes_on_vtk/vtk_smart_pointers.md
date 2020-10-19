@@ -16,7 +16,7 @@ The object is discussed in "VTK User Guide (ed.11)", p.20 (p.35 in PDF), section
 [`vtkObjectBase`](https://vtk.org/doc/nightly/html/classvtkObjectBase.html)
 ).
 
-Constructor is protected, so creation of objects on stack, or usign standard
+Constructor is protected, so creation of objects on stack, or using standard
 `new` operator is not possible. Instead static factory method
 [`vtkObject::New()`](https://vtk.org/doc/nightly/html/classvtkObject.html#a4d5b227267c076d6f9e38483370b6612)
 has to be used to create objects on the heap. (Spoiler: there is better way -
@@ -184,7 +184,7 @@ to wrap existing object into smart pointer.
 `vtkSmartPointer` class has two method for this: static method
 `vtkSmartPointer::Take()` and object method `vtkSmartPointer::TakeReference()`.
 
-The static method `vtkSmartPointer` creates new smart pointer object, which wraps
+The static method `vtkSmartPointer::Take()` creates new smart pointer object, which wraps
 given object without increasing reference count of the object.
 
 ```C++
@@ -195,7 +195,9 @@ given object without increasing reference count of the object.
     // reference count of the wrapped object is still 1, so it will be deleted
     // when smart pointer goes out of scope.
 
-    someVtkObjectUnmanaged = nullptr; // we should not use it anymore, as we don't control 
+    // We are not allowed to call "Delete()" on unmanaged pointer anymore
+    // and we should not use it at all, as it does not control the object anymore.
+    someVtkObjectUnmanaged = nullptr;
 ```
 
 More consize (and realistic) example with static method (without explicit
