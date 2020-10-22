@@ -572,7 +572,7 @@ pointer.
     class OwnerClass {
         // ...
         SomeVtkObject * getObject() {
-            return this->_object->Get();
+            return this->_object.Get();
         }
 
         private:
