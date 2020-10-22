@@ -407,6 +407,32 @@ Dereferencing does not influence reference count.
 
 ## Passing smart (and raw) pointers to functions ##
 
+If we look at the examples and situations, which we already discussed, there should be nothing unclear about passing smart pointers to functions as arguments.
+
+The most straightforward example will work as expected:
+
+```C++
+    void myFunction(vtkSmartPointer<SomeVtkObject> someObject) {
+        // smart pointer is passed by value, so it was
+        // copied, which means, that the reference count of underlying
+        // object was incremented.
+
+
+        // ... use here the `someObject`
+
+        // at the end of function body the argument
+        // `someObject` goes out of scope, so the reference
+        // cound is decremented and is the same as before the
+        // call.
+    }
+```
+
+Inside the function body we could assign the smart pointer to
+some class variable of some object (e.g. if our function is constructor or setter), then the reference count is further increased and will be decreased, when class variable is reassigned or the owning object is destroyed.
+
+TODO: not completed
+
+
 
 ## Returning smart (and raw) pointers from functions ##
 
