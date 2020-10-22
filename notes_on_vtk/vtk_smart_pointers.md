@@ -430,11 +430,208 @@ The most straightforward example will work as expected:
 Inside the function body we could assign the smart pointer to
 some class variable of some object (e.g. if our function is constructor or setter), then the reference count is further increased and will be decreased, when class variable is reassigned or the owning object is destroyed.
 
-TODO: not completed
+I personally find, that doing the things the way it is described above is
+a good way, because it is explicit and we anyway according to our
+conventions and/or best practices should use smart pointers with `vtkObject`s.
+
+But one could argue, that it produces unneeded copying of objects
+(which is in my view not really an issue), and besides, sometimes
+we may receive raw pointers from some other functions... Besides, sometimes
+there are already functions, which take raw pointers to `vtkObject`s as
+arguments, so we need to understand, how it works.
+
+In fact it also works quite straight forward. The fact, that reference count
+is stored in the object itself (and not in the smart pointer, which references
+it) allows us safely switch to raw pointers and back to smart pointers. And
+implicit conversions make it convenient to use it.
+
+```C++
+    void setSomeObject(SomeVtkObject * rawPointer) {
+        // inside function we can assign raw pointer to smart pointer
+        // and reference counter will be properly increased
+        // (and then decreased at the end of the lifetime of the smart pointer
+        // variable).
+
+        // `_someObject` is class variable declared as 
+        // vtkSmartPointer<SomeVtkObject> _someObject;
+        this->_someObject = rawPointer;
+        // now we have it managed...
+    }
+```
+
+Note, that if we don't need to assign it class variable, then we don't need to
+use smart pointer within the function. Normal raw pointer will do the job,
+as there is no reason for the underlying object to be destroyed till the end
+of the function body (multithready is not considered here). This could be one
+more argument from people arguing, that it is better to use raw pointers for
+declaration of function arguments. Besides, signature looks little bit clearer.
+
+Anyway, in my understanding, both considered examples are equally safe and
+choosing one over another is mostly a matter of taste. I think, the second
+one is more widespread.
+
+Let's now see, how these functions may be called, and what happens.
+
+First, let's say we have a function, which has a smart pointer as an argument:
+
+```C++
+    void myFunction1(vtkSmartPointer<SomeVtkObject> someObject);
+```
+
+It can be called with both: smart pointer and raw pointer:
+
+```C++
+    vtkSmartPointer<VtkSomeObject> smartPointer = vtkSmartPointer<vtkSomeObject>::new();
+    myFunction1(smartPointer1);
+    // OK. Copy of the pointer is created and passed to the function.
+    // Reference counter is increased.
+
+    VtkSomeObject * rawPointer = VtkSomeObject::New();
+    myFunction1(rawPointer);
+    // OK. `rawPointer` is implicitly converted to smart pointer with increasing
+    // the reference count. The object is passed then as argument to the function
+    //
+    // Not sure, if the object is copied at this point, but important is, that
+    // at the end same amount of object creations and deletions happens, which
+    // brings reference count to the initial state after function completes (if
+    // no additional references were created permanently inside the functions, like
+    // in setter example above).
+```
+
+Now the other variant with arguments as a raw pointers:
+
+```C++
+    void myFunction2(SomeVtkObject * someObject);
+```
+
+It can be again called in two ways:
+
+```C++
+    vtkSmartPointer<VtkSomeObject> smartPointer = vtkSmartPointer<vtkSomeObject>::new();
+    myFunction2(smartPointer1);
+    // OK. Raw pointer is implicitly extracted from smart pointer
+    // and passed to the function. Reference count is not increased,
+    // which is not bad, because the object anyway will stay alive at
+    // least unhtil the function returns. And if inside the function
+    // smart pointer will be created, then the reference count will be
+    // handled properly (increased).
+
+    VtkSomeObject * rawPointer = VtkSomeObject::New();
+    myFunction1(rawPointer);
+    // OK. Raw pointer is just sent to the function. Nothing special
+    // to discuss. Inside the function one can still create
+    // smart pointers for this object, as discussed above.
+```
 
 
 
 ## Returning smart (and raw) pointers from functions ##
+
+Even though this topic seems to be very similar to the previous one and also
+be very straight forward, it is actually not the case.
+
+When we look at different cases, it will become clear, what may be the problem.
+
+Case 1. Object is created inside the function without help of smart pointers
+and returned as raw pointer:
+
+```C++
+    SomeVtkObject * createSomeObject() {
+        SomeVtkObject * someObject = SomeVtkObject::New();
+        return someObject;
+    }
+```
+
+When this functions return an object it assumes, that the caller becomes
+responsible for its destruction. I.e. the object has reference count 1 and
+nobody is going to aver decrease it. So we need to do it after we done with
+the object (either by explicitly calling `UnRegister()` on it or by wrapping
+it into smart pointer with taking ownership, i.e. without increasing the
+reference counter - methods `Take()` or `TakeReference()`).
+
+```C++
+    vtkSmartPointer<SomeVtkObject> someObject = vtkSmartPointer::Take(createSomeObject());
+    // OK. Ownership is transfered to `someObject`, i.e. corresponding smart pointer
+    // was created without increasing reference count, so it is now still 1
+```
+
+If we forget to take ownership, then the resource will be never deleted - memory leak.\
+
+```C++
+    vtkSmartPointer<SomeVtkObject> someObject = createSomeObject();
+    // WRONG!!!
+    // assigning result to smart pointer will increase reference counter to 2.
+    // Now the underlying object will not be deleted, when `someObject` goes
+    // out of scope.
+```
+
+Case 2. Object is owned already by some other object, but is given out as a raw
+pointer.
+
+```C++
+    class OwnerClass {
+        // ...
+        SomeVtkObject * getObject() {
+            return this->_object->Get();
+        }
+
+        private:
+            vtkSmartPointer<SomeVtkObject> _object;
+    };
+```
+
+In this case one is allowed to copy the smart pointer, but is not
+allowed to take the ownership, because the `OwnerClass` still keeps
+reference to it.
+
+```C++
+    vtkSmartPointer<SomeVtkObject> someObject = owner->getObject();
+    // OK. Both: `someObject` and `owner` have ownership.
+    // referenc count is 2.
+    // When `someObject` goes out of scopy, `owner` still keeps
+    // ownership and keeps object alive.
+```
+
+In constrast:
+
+```C++
+    vtkSmartPointer<SomeVtkObject> someObject = vtkSmartPointer<SomeVtkObject>::Take(owner->getObject());
+    // WRONG!!!
+    // Referenc counter is not increased and is still 1
+    // When `someObject` goes out of scope, it decrements the reference
+    // counter and the underlying object is deleted. Now `owner` has
+    // dangling pointer!
+```
+
+As a resume from these two cases one may say, that from the declaration
+of the function, which returns raw pointer one cannot say, if the ownership
+should be taken or not (by the way, this problem exists also in non-VTK world
+with normal pointers). This means, that documentation of the function is
+required, which should explicitly state, if caller should take the ownership
+or not.
+
+Along with the the implementer of the function should be careful. Consider 
+the following case:
+
+Case 1A - Wrong!!!
+
+```C++
+    SomeVtkObject * createSomeObject() {
+        vtkSmartPointer<SomeVtkObject> someObject = vtkSmartPointer<SomeVtkObject>::New();
+        return someObject.Get();
+        // WRONG!!!
+        // At this point `someObject` variable goes out of scope, reference counter
+        // is decremented to 0 and underlying object is deleted.
+        // So the function always retuns dangling pointer!!!.
+    }
+```
+
+Conclusion from case 1A: If one plans to return object created inside the function as
+a raw pointer, then the object should also be created as a raw pointer.
+
+TODO: Return smart pointers - here I am really not sure, what is going on...
+
+
 
 
 ## Different ways to create smart pointer ##
