@@ -613,7 +613,7 @@ or not.
 Along with the the implementer of the function should be careful. Consider 
 the following case:
 
-Case 1A - Wrong!!!
+Case 1A - Wrong!!! - return raw pointer to object created using smart pointer.
 
 ```C++
     SomeVtkObject * createSomeObject() {
@@ -629,8 +629,22 @@ Case 1A - Wrong!!!
 Conclusion from case 1A: If one plans to return object created inside the function as
 a raw pointer, then the object should also be created as a raw pointer.
 
-TODO: Return smart pointers - here I am really not sure, what is going on...
+Now if we look at the case of returning smart poitners, the situation looks
+pretty much the same: we don't know if we need to take the ownership.
 
+No matter, if the underlying object was created inside the called function, or
+is owned by some other object - the reference counter of returned object will
+be 1. So we need to no separately if the object is owned by some one else, or not.
+In first case we just assign it to smart poitner and increase counter. But if there
+is no other owner, then we need to take ownership by using `Take()`.
+
+And wenn we create object, which we plan to return as smart pointer we should
+also be careful to create it using smart pointer. Otherwise when we return it,
+smrat pointer will implicitly be created, which will increase the reference
+counter to 2, so we will return the object with reference counter 2, so it
+will never be deleted even if ownership will be taken by receiving variable.
+
+TODO: Add code examples for last three cases.
 
 
 
