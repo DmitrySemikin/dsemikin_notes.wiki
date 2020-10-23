@@ -5,9 +5,18 @@ This section is supposed to contain my notes on learning VTK.
 [VTK Smart Pointers](vtk_smart_pointers)
 
 
-Other topics of interest:
+Topics of interest:
 
- - Visualisation primer (actors, cameras scene etc.)
- - Visualisation pipelines (or actually processing pipeline)
- - Working with meshes
+ - Simple sample application, which displays something.
+    - Structure and components of the application. Notion
+      of processing pipeline and scene.
+    - Skeleton on top of which one can build increasing
+      complexity.
+ - Low level building blocks
+    - vtkSmartPointer
+ - Visualisation primer - intro (actors, cameras scene etc.)
+ - Visualisation pipelines - intro (or actually processing
+   pipeline)
+ - Data building blocks
+    - Arrays, meshes etc...
 
