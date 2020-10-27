@@ -9,7 +9,7 @@ I will try to follow the material in this tutorial, but with a bit more detailed
 
 - More links to other resources
 - vtkSmartPointer and `auto`
-- vtk::TakePointer and vtk::MakePointer (see discussion on vtk forum)
+- vtk::TakePointer and vtk::MakePointer (see discussion on vtk forum: [https://discourse.vtk.org/t/page-about-vtksmartpointer/4449](https://discourse.vtk.org/t/page-about-vtksmartpointer/4449))
 - (advanced) vtkSmartPointer and stl containers
 - (advanced) vtkSmartPointer and const-ness
 
