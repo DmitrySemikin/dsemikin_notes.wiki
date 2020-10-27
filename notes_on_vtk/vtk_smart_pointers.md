@@ -1,3 +1,5 @@
+[Notes on VTK](notes_on_vtk)
+
 # VTK Smart Pointers #
 
 Good tutorial on VTK smart pointers in VTK wiki:
