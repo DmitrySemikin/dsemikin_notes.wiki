@@ -9,8 +9,10 @@ This section is supposed to contain my notes on learning VTK.
 
 # TODO #
 
+- Sample cmake file (there are good examples actually; probably just provide the link).
 - How to build an example, so that it starts (initialization of rendering stuff
 - How to write datasets into vtk-native binary files (or byte-streams).
+- Integration with qt5
 
 
 
