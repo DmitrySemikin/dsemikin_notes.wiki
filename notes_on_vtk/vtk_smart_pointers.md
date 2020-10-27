@@ -5,6 +5,13 @@ Good tutorial on VTK smart pointers in VTK wiki:
 
 I will try to follow the material in this tutorial, but with a bit more detailed discussion...
 
+## TODO ##
+
+- More links to other resources
+- vtkSmartPointer and `auto`
+- vtk::TakePointer and vtk::MakePointer (see discussion on vtk forum)
+- (advanced) vtkSmartPointer and stl containers
+- (advanced) vtkSmartPointer and const-ness
 
 
 ## `vtkObject` and reference counting ##
