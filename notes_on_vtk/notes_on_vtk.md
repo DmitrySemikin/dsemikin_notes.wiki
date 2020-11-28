@@ -18,8 +18,8 @@ This section is supposed to contain my notes on learning VTK.
 
 # Something, which already exists #
 
-[VTK Smart Pointers](vtk_smart_pointers)
-[Build VTK-9.0.1 on Windows MSVS2019 v16 with Qt5](Build-VTK-9.0.1-on-Windows-MSVS2019-v16-with-Qt5)
+- [VTK Smart Pointers](vtk_smart_pointers)
+- [Build VTK-9.0.1 on Windows MSVS2019 v16 with Qt5](Build-VTK-9.0.1-on-Windows-MSVS2019-v16-with-Qt5)
 
 
 # Topics of interest #
