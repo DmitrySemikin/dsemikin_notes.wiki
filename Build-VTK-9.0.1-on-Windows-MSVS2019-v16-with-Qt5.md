@@ -35,18 +35,20 @@ Note, that with MSVS build toolchain one can build both: Debug and Release confi
 Execute to build debug and release configurations:
 
 ```
-msbuild VTK.sln /t:ALL_BUILD /p:Configuration="Debug" /m
-msbuild VTK.sln /t:ALL_BUILD /p:Configuration="Release" /m
+msbuild ALL_BUILD.vcxproj /p:Configuration="Debug" /m
+msbuild ALL_BUILD.vcxproj /p:Configuration="Release" /m
 ```
 
 To install debug and release configurations:
 
 ```
-msbuild VTK.sln /t:INSTALL /p:Configuration="Debug"
-msbuild VTK.sln /t:INSTALL /p:Configuration="Release"
+msbuild INSTALL.vcxproj /p:Configuration=Debug
+msbuild INSTALL.vcxproj /p:Configuration=Release
 ```
 
-Here "/t" specifies project to build, /p:Configuration="<configName>" - configuration to build and "/m" - multiprocessor build (one can also specify number of processors explicitly; by default all processors are used).
+Here /p:Configuration="<configName>" - configuration to build and "/m" - multiprocessor build (one can also specify number of processors explicitly; by default all processors are used).
+
+For some reason I did not succeed to run msbuild on VTK.sln specifying INSTALL as project to build... But running msbuild directly on INSTALL projectfile does, what is needed.
 
 
 
