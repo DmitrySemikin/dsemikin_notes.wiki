@@ -42,8 +42,8 @@ msbuild VTK.sln /t:ALL_BUILD /p:Configuration="Release" /m
 To install debug and release configurations:
 
 ```
-msbuild VTK.sln /t:INSTALL /p:Configuration="Debug" /m
-msbuild VTK.sln /t:INSTALL /p:Configuration="Release" /m
+msbuild VTK.sln /t:INSTALL /p:Configuration="Debug"
+msbuild VTK.sln /t:INSTALL /p:Configuration="Release"
 ```
 
 Here "/t" specifies project to build, /p:Configuration="<configName>" - configuration to build and "/m" - multiprocessor build (one can also specify number of processors explicitly; by default all processors are used).
