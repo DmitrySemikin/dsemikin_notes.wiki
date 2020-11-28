@@ -20,7 +20,7 @@ Change "CMAKE_INSGTALL_PREFIX" to whatever target installation directory you lik
 
 "VTK_GROUP_ENABLE_QT" => Yes
 
-"CMAKE_PREFIX_PATH" => Installation dir of Qt5 (In my case it was default: "C:/Qt/5.15.2/msvc2019_64")
+"CMAKE_PREFIX_PATH" => Installation dir of Qt5 (In my case it was default: "C:/Qt/5.15.2/msvc2019_64"). It is to enable cmake to find Qt (see e.g. [https://doc.qt.io/qt-5.12/cmake-manual.html]).
 
 Press "Configure" again. It should complete without errors.
 
