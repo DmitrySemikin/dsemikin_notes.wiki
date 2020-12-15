@@ -16,7 +16,7 @@ Spcify source directory and build directory.
 
 Press "Configure". Select MSVS-2019, x64. Wait until finished. Bunch of variables will be shown.
 
-Change "CMAKE_INSGTALL_PREFIX" to whatever target installation directory you like.
+Change "CMAKE_INSTALL_PREFIX" to whatever target installation directory you like.
 
 "VTK_GROUP_ENABLE_QT" => Yes
 
