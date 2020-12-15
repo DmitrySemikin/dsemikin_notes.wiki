@@ -9,7 +9,9 @@ This section is supposed to contain my notes on learning VTK.
 
 # TODO #
 
-- How to build with Qt6
+- How to build with Qt6 -> Does not work out of the box, because VTK uses `find_package(Qt5)` in the `CMakeLists.txt`.
+  On the other hand, it may still work, if one replaces it with `find_package(Qt6)`. Probably I should try to get
+  git version of VTK and try it.
 - How to build with MSVC2019, but with Ninja instead of MSBuild
 - How to use MS Compiler without MSVS (Windows SDK etc.). There were problems with MSBuild. Probably using Ninja would help.
 
