@@ -4,15 +4,15 @@
 
 **NOTE**: As MS tends to use Hyper-V in more and more applications on system level (like WSL, sandboxing etc), it seems that Oracle decided to make it possible to run VirtualBox on top of Hyper-V since VirtualBox-6. It is only experimental feature for now: [https://docs.oracle.com/en/virtualization/virtualbox/6.0/admin/hyperv-support.html](https://docs.oracle.com/en/virtualization/virtualbox/6.0/admin/hyperv-support.html). As soon as this solution works reliably, the need to disable Hper-V for running VirtualBox is eliminated and the whole topic becomes less relevant.
 
-Problem: Docker Desktop for windows requires Hyper-V, which makes its use together with VirtualBox not really convenient (simultaneous use is simply impossible --- *see note at the beginning*).
+**Problem**: Docker Desktop for windows requires Hyper-V, which makes its use together with VirtualBox not really convenient (simultaneous use is simply impossible --- *see note at the beginning*).
 
-Previous solution: Use Docker Toolbox, which uses VirtualBox to run Linux VM with Docker server instead of Hyper-V based solution used by Docker Desktop.
+**Previous solution**: Use Docker Toolbox, which uses VirtualBox to run Linux VM with Docker server instead of Hyper-V based solution used by Docker Desktop.
 
 [Docker Toolbox](https://github.com/docker/toolbox/releases).
 
-New Problem: Docker Toolbox seems to be discontinued.
+**New Problem**: Docker Toolbox seems to be discontinued.
 
-Solution: If we look at how Docker Toolbox works, we can see, that we can build the same setup manually. Docker toolbox provided us just some convenience around it.
+**Solution**: If we look at how Docker Toolbox works, we can see, that we can build the same setup manually. Docker toolbox provided us just some convenience around it.
 
 Indeed, docker uses client-server approach. And it is possible to work (pretty much seamlessly) with remote Docker engine. See e.g. here: [https://www.digitalocean.com/community/tutorials/how-to-use-a-remote-docker-server-to-speed-up-your-workflow](https://www.digitalocean.com/community/tutorials/how-to-use-a-remote-docker-server-to-speed-up-your-workflow).
 
