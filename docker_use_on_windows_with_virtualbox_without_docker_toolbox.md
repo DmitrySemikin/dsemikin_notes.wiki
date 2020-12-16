@@ -2,6 +2,8 @@
 
 # Use Docker on Windows with VirtualBox wihout using Docker Toolbox #
 
+*NOTE*: As MS tends to use Hyper-V in more and more applications on system level (like WSL, sandboxing etc), it seems that Oracle decided to make it possible to run VirtualBox on top of Hyper-V since VirtualBox-6. It is only experimental feature for now: [https://docs.oracle.com/en/virtualization/virtualbox/6.0/admin/hyperv-support.html](https://docs.oracle.com/en/virtualization/virtualbox/6.0/admin/hyperv-support.html). As soon as this solution works reliably, the need to disable Hper-V for running VirtualBox is eliminated and the whole topic becomes less relevant.
+
 Problem: Docker Desktop for windows requires Hyper-V, which makes its use together with VirtualBox not really convenient (simultaneous use is simply impossible).
 
 Previous solution: Use Docker Toolbox, which uses VirtualBox to run Linux VM with Docker server instead of Hyper-V based solution used by Docker Desktop.
