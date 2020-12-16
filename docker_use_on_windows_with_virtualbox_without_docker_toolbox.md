@@ -6,7 +6,7 @@
 
 **Problem**: Docker Desktop for windows requires Hyper-V, which makes its use together with VirtualBox not really convenient (simultaneous use is simply impossible --- *see note at the beginning*).
 
-**Previous solution**: Use Docker Toolbox, which uses VirtualBox to run Linux VM with Docker server instead of Hyper-V based solution used by Docker Desktop. [Docker Toolbox page on github: https://github.com/docker/toolbox/releases](https://github.com/docker/toolbox/releases).
+**Previous solution**: Use Docker Toolbox, which uses VirtualBox to run Linux VM with Docker server instead of Hyper-V based solution used by Docker Desktop. Docker Toolbox page on github: [https://github.com/docker/toolbox/releases](https://github.com/docker/toolbox/releases).
 
 **New Problem**: Docker Toolbox seems to be discontinued.
 
