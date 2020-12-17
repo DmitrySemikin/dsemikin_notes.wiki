@@ -8,4 +8,4 @@ TODO
 
 ----------
 
-(Home)[home] / [Other Notes](notes_other)
+[Home](home) / [Other Notes](notes_other)
