@@ -13,6 +13,8 @@
   Note: it only works, when started from this "debug" view. For some reason button in the status 
   bar does not use settings from launch.json (like PATH or LD_LIBRARY_PATH). It is also impossible 
   to start app without debugging like this.
+* Press `Ctrl + Shift + P` and type "cmake: " - see, which commands are available (like "configure",
+  "build" etc...).
 
 
 ----------
