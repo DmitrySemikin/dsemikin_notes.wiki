@@ -1,4 +1,4 @@
-(Home)[home] / [Other Notes](notes_other)
+[Home](home) / [Other Notes](notes_other)
 ----------
 
 # VS Code with CMake for C++ development #
