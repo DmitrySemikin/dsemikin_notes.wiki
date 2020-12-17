@@ -4,7 +4,12 @@
 
 # VS Code with CMake for C++ development #
 
-TODO
+* Install CMake, install VSCode.
+* Open the directory with CMake project.
+* `Ctrl + Shift + P` => type in "settings" => select "Preferences: Open Settings (JSON)"
+* Specify configuration options: add `cmake.configureSettings` (or `cmake.configureArgs`) with needed defines (see cmake settings reference: [https://github.com/microsoft/vscode-cmake-tools/blob/master/docs/cmake-settings.md#cmake-settings](https://github.com/microsoft/vscode-cmake-tools/blob/master/docs/cmake-settings.md#cmake-settings)).
+* ? How to add libs etc while debugging
+
 
 ----------
 
