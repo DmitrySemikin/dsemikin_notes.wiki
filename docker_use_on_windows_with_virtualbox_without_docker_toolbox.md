@@ -1,4 +1,4 @@
-[Home](home) / [Docker Notes](notes_on_docker)
+[Home](home) / [Notes on Docker](notes_on_docker)
 
 ----------
 
@@ -44,4 +44,4 @@ So finally the solution is simple:
 
 ----------
 
-[Home](home) / [Docker Notes](notes_on_docker)
+[Home](home) / [Notes on Docker](notes_on_docker)
