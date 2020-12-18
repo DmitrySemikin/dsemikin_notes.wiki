@@ -1,4 +1,6 @@
-[Docker Notes](notes_on_docker)
+[Home](home) / [Docker Notes](notes_on_docker)
+
+----------
 
 # Use Docker on Windows with VirtualBox wihout using Docker Toolbox #
 
@@ -40,4 +42,6 @@ So finally the solution is simple:
 5. Start VM
 6. Enjoy.
 
-[Docker Notes](notes_on_docker)
+----------
+
+[Home](home) / [Docker Notes](notes_on_docker)
