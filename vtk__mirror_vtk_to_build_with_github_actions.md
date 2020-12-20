@@ -9,6 +9,7 @@ Instructions to mirror repo (also on github): [https://docs.github.com/en/free-p
 
 ```
 git clone --mirror https://gitlab.kitware.com/vtk/vtk.git vtk-mirror-for-github.git
+cd vtk-mirror-for-github.git
 ```
 
 ----------
