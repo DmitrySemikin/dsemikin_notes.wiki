@@ -22,6 +22,8 @@ git push
 
 note, that the second, will automatically do `git push --mirror`, because config has `remote.origin.mirror` set to `true`.
 
+Actual mirror repo: [https://github.com/DmitrySemikin/vtk-mirror](https://github.com/DmitrySemikin/vtk-mirror)
+
 ----------
 
 [Home](home) / [Notes on VTK](notes_on_vtk)
