@@ -18,7 +18,7 @@ Press "Configure". Select MSVS-2019, x64. Wait until finished. Bunch of variable
 
 Change "CMAKE_INSTALL_PREFIX" to whatever target installation directory you like.
 
-"VTK_GROUP_ENABLE_QT" => Yes
+"VTK_GROUP_ENABLE_Qt" => Yes (don't miss, that 't' at the end of 'Qt' is small, if providing it by hand as -D option).
 
 "CMAKE_PREFIX_PATH" => Installation dir of Qt5 (In my case it was default: "C:/Qt/5.15.2/msvc2019_64"). It is to enable cmake to find Qt (see e.g. [https://doc.qt.io/qt-5.12/cmake-manual.html](https://doc.qt.io/qt-5.12/cmake-manual.html)).
 
