@@ -26,6 +26,7 @@ This section is supposed to contain my notes on learning VTK.
 
 - [VTK Smart Pointers](vtk_smart_pointers)
 - [Build VTK-9.0.1 on Windows MSVS2019 v16 with Qt5](Build-VTK-9.0.1-on-Windows-MSVS2019-v16-with-Qt5)
+- [Mirror VTK to build it with GitHub Actions](vtk__mirror_vtk_to_build_with_github_actions]
 
 
 # Topics of interest #
