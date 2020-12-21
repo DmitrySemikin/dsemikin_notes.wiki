@@ -15,6 +15,8 @@
 Specific classes
 
 * [`vtkUnstructuredGrid`](https://vtk.org/doc/nightly/html/classvtkUnstructuredGrid.html)
+* [`vtkCellArray`](https://vtk.org/doc/nightly/html/classvtkCellArray.html)
+* [`vtkDataArray`](https://vtk.org/doc/nightly/html/classvtkDataArray.html)
 
 
 ## Why `vtkUnstructuredGrid`? ##
@@ -28,7 +30,14 @@ grids may have some ideas, which are still relevant for other types of datasets.
 
 ## Data structures - bottom up approach ##
 
-### Tuples ###
+### Tuples (within Data Arrays) ###
+
+In the description of API or names of the methods of different data structures in VTK
+one may often see the word "tuple" even though there is no correspnding type present
+(don't confuse with [`vtkTuple`](https://vtk.org/doc/nightly/html/classvtkTuple.html)).
+
+E.g. method `vtkDataArray::InsertTupple()`.
+
 
 ### IdType ###
 
