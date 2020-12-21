@@ -4,11 +4,31 @@
 
 # VTK Data Structures (for vtkUnstructuredGrid and in general) #
 
+## Some official resources about data representation in VTK ##
+
 * [Data structures discussion in VTK Book (Chapter 5)](https://kitware.github.io/vtk-examples/site/VTKBook/05Chapter5/)
 * [Mesh types (Dataset types) in VTK Book](https://kitware.github.io/vtk-examples/site/VTKBook/05Chapter5/#56-types-of-datasets)
 * [Tuples in VTK Book](https://kitware.github.io/vtk-examples/site/VTKBook/05Chapter5/#the-tuple-abstraction)
 * [Data arrays in VTK Book](https://kitware.github.io/vtk-examples/site/VTKBook/05Chapter5/#58-putting-it-all-together)
 * [Wiki Tutorial about data arrays (pretty advanced stuff)](https://vtk.org/Wiki/VTK/Tutorials/DataArrays)
+
+
+## Why `vtkUnstructuredGrid`? ##
+
+In the project, which I am going to develop I I am going to use almost exclusively
+unstructured grids (at least for now). So I am mostly interested about this dataset
+type. But I guess, that some basic part (e.g. related to data arrays) is relevant
+to all dataset types (mesh types). But even pieces, which are specific to unstructured
+grids may have some ideas, which are still relevant for other types of datasets.
+
+
+## Data structures - bottom up approach ##
+
+### Tuples ###
+
+### IdType ###
+
+### Data Arrays ###
 
 ----------
 [Home](home) / [Notes on VTK](notes_on_vtk)
