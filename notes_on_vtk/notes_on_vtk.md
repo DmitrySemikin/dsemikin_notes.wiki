@@ -28,6 +28,7 @@ This section is supposed to contain my notes on learning VTK.
 - [VTK Data Structures (for `vtkUnstructuredGrid` and in general).](vtk_data_structures_unstructured_grid)
 - [Build VTK-9.0.1 on Windows MSVS2019 v16 with Qt5](Build-VTK-9.0.1-on-Windows-MSVS2019-v16-with-Qt5)
 - [Mirror VTK to build it with GitHub Actions](vtk__mirror_vtk_to_build_with_github_actions)
+- [CMake based project, which uses VTK and Qt. Project file and build](vtk__cmake_based_project_with_vtk_and_qt)
 
 
 # Topics of interest #
