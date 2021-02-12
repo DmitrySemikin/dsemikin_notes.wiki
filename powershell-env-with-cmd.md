@@ -1,4 +1,4 @@
-[Home](home) \ [Other notes]()
+[Home](home) \ [Other notes](notes_other)
 
 ----------
 
@@ -22,4 +22,4 @@ Get-Content "$env:temp\vcvars.txt" | Foreach-Object {
 
 ----------
 
-[Home](home) \ [Other notes]()
+[Home](home) \ [Other notes](notes_other)
