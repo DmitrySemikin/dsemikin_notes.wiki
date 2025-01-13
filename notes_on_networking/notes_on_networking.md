@@ -20,9 +20,8 @@ address autoconfiguration (SLAAC).
 * Protocols: TCP vs UDP (connection vs connectionsless)
 * Linux nework interface devices: eth, tun, tap...
 * Routing, gateway
-* NAT (network address translation)
-* Port Forwarding: IPv4
-* Port Forwarding: IPv6
+* NAT (network address translation, NAT44) - IPv4, port Forwarding
+* [NAT - IPv6 (NAT66)](networking__nat_ipv6)
 * DNS (IPv4, IPv6)
 * Firewall (and NAT? and Routing?)
 * ip_forward - ???
