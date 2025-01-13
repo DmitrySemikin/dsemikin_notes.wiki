@@ -5,4 +5,5 @@ Maybe they will be helpful for someone else.
 
 * [Notes on VTK](notes_on_vtk/notes_on_vtk)
 * [Notes on Docker](notes_on_docker)
+* [Notes on Networking](notes_on_networking/notes_on_networking)
 * [Other notes](notes_other)
