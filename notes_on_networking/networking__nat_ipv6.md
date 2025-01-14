@@ -1,4 +1,4 @@
-[Home](../Home) / [Notes on Networking](notes_on_networking)
+[Home](./Home) / [Notes on Networking](notes_on_networking) /
 
 ----------
 
@@ -16,4 +16,4 @@
 
 ----------
 
-[Home](../Home) / [Notes on Networking](notes_on_networking)
+[Home](./Home) / [Notes on Networking](notes_on_networking) /
