@@ -4,10 +4,17 @@
 
 # Notes on Networking
 
+Questions:
+* Question (TODO: test it): If no matching subnet is found, then
+I guees the packages will not be forwarded, right? (and if the
+gateway is not configured... and not routing is configured).
+* What is the difference between gateway and routing?
+
 Topics:
 
-* Ethernet Networks (level 2 networks). MAC Address.
-* Internet Protorol (IP). IP Networks. IP Address.
+* [Open Systems Interconnection (OSI) model](networking__osi_model)
+* [Ethernet Networks (level 2 networks). MAC Address.](networking__layer_2)
+* [Internet Protorol (IP). IP Networks. IP Address.](networking__layer_3)
 * IPv4
 * IPv6
 * Ports
