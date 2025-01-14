@@ -1,4 +1,4 @@
-[Home](../Home)
+[Home](./Home) /
 
 ----------
 
@@ -32,4 +32,4 @@ address autoconfiguration (SLAAC).
 
 ----------
 
-[Home](../Home)
+[Home](./Home) /
