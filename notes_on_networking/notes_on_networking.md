@@ -15,8 +15,8 @@ Topics:
 * [Open Systems Interconnection (OSI) model](networking__osi_model)
 * [Ethernet Networks (level 2 networks). MAC Address.](networking__layer_2)
 * [Internet Protorol (IP). IP Networks. IP Address.](networking__layer_3)
-* [IPv4](networking__ipv4.md)
-* [IPv6](networking__ipv6.md)
+* [IPv4](networking__ipv4)
+* [IPv6](networking__ipv6)
 * Ports
 * IP to MAC, MAC to IP.
 * Subnetworks/network segments (level 2 / level 3)
