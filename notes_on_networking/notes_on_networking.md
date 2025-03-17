@@ -15,8 +15,8 @@ Topics:
 * [Open Systems Interconnection (OSI) model](networking__osi_model)
 * [Ethernet Networks (level 2 networks). MAC Address.](networking__layer_2)
 * [Internet Protorol (IP). IP Networks. IP Address.](networking__layer_3)
-* IPv4
-* IPv6
+* [IPv4](networking__ipv4.md)
+* [IPv6](networking__ipv6.md)
 * Ports
 * IP to MAC, MAC to IP.
 * Subnetworks/network segments (level 2 / level 3)
@@ -34,7 +34,7 @@ address autoconfiguration (SLAAC).
 * ip_forward - ???
 * How to consifure Linux machine as a router
 * Understanding tunel setup - example of OpenVPN
-* Unterstanding tunel setup - example of WireGuard.
+* Understanding tunel setup - example of WireGuard.
 * Interface adaptor configuration on linux: `ip`, `route` etc.
 
 ----------
